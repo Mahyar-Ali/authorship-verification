@@ -83,7 +83,7 @@ footer { font-size: 0.84rem; color: var(--ink-2); border-top: 1px solid var(--ru
 
 <h1>TCPA: Topic-Controlled Profile Adaptation for Few-Shot Authorship Verification</h1>
 <p class="deck">A method for verifying who wrote a text from a handful of the author's earlier ones. It adapts a published authorship model to student and formal writing and, against impostors who write on the same topic, roughly halves its error.</p>
-<p class="byline"><b>Mahyar Ali</b>, <b>Husnain Ali</b> · EdScope · Published December 7, 2026 · <a href="paper.pdf">Paper (PDF)</a></p>
+<p class="byline"><b>Mahyar Ali</b>, <b>Husnain Ali</b> · EdScope · Published December 7, 2026 · <a href="paper.pdf">Working paper (PDF)</a></p>
 
 <p class="tldr"><b>TL;DR.</b> A school usually holds a few earlier essays by each student. We ask whether a new submission can be checked against them when the impostor answers the same assignment, so that topic gives no help. Published authorship models do poorly here: LUAR, the strongest one we tested, accepts 16.7% of genuine student essays at a 1% false accept rate. We propose topic-controlled profile adaptation (TCPA), which trains the model on the verification decision itself, controls topic in training and at scoring time, and adapts in two stages. It raises that figure to 50.1% on student essays, and from 25.2% to 65.5% and from 38.7% to 64.8% on two sets of formal online writing. At a 5% false accept rate it accepts 72.1%, 88.0% and 85.7% of genuine texts, against 36.3%, 54.0% and 65.2% for LUAR. The same training without topic control recovers less than half of the gain at 1% and between half and two thirds at 5%. Student essays are not solved, and the last section says what comes next.</p>
 
@@ -263,17 +263,18 @@ footer { font-size: 0.84rem; color: var(--ink-2); border-top: 1px solid var(--ru
 <p>Part of the data in this study comes from the British Academic Written English (BAWE) corpus, which was developed at the Universities of Warwick, Reading and Oxford Brookes under the directorship of Hilary Nesi and Sheena Gardner (formerly of the Centre for Applied Linguistics, Warwick), Paul Thompson (formerly of the Department of Applied Linguistics, Reading) and Paul Wickens (School of Education, Oxford Brookes), with funding from the ESRC (RES-000-23-0800). The learner texts come from the University of Pittsburgh English Language Institute Corpus (<a href="https://doi.org/10.5281/zenodo.3991977">Juffs, Han and Naismith, 2020</a>) and from the Uppsala Student English corpus (Axelsson, 2000). We thank the compilers of all three for making their data available for research.</p>
 
 <h2>Citation</h2>
-<p>Mahyar Ali and Husnain Ali. <em>TCPA: Topic-Controlled Profile Adaptation for Few-Shot Authorship Verification.</em> December 2026.</p>
+<p>Mahyar Ali and Husnain Ali. <em>TCPA: Topic-Controlled Profile Adaptation for Few-Shot Authorship Verification.</em> Working paper, December 2026.</p>
 <pre>@misc{ali2026tcpa,
   title  = {{TCPA}: Topic-Controlled Profile Adaptation for Few-Shot
             Authorship Verification},
   author = {Ali, Mahyar and Ali, Husnain},
   year   = {2026},
   month  = dec,
+  note   = {Working paper},
   url    = {https://mahyar-ali.github.io/authorship-verification/}
 }</pre>
 
-<footer>Code, trained models and per-seed result files are available on request. The student corpora (BAWE, PELIC, USE) were used under their research licenses.</footer>
+<footer>The paper is a working paper and may be revised. Code, trained models and per-seed result files are available on request. The student corpora (BAWE, PELIC, USE) were used under their research licenses.</footer>
 
 </main>
 </body>
