@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic-Controlled Profile Adaptation</title>
+<meta name="description" content="Few-shot authorship verification of student and formal writing: adapting a published authorship model with topic control.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one reading column of about 68 characters on a cool white ground; tables and figures break out to a wider measure. */
+  --ground: #fbfcfd;
+  --ink: #16202b;
+  --ink-2: #51606f;
+  --rule: #d6dee6;
+  --accent: #1c66c2;
+  --tint: #eaf2fc;
+  --display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.09rem/1.64 var(--body); }
+main { max-width: 45.25rem; margin: 0 auto; padding: 3.2rem 18px 4rem; }
+h1, h2, h3, .byline, .eyebrow, figcaption, table, .glance, .setup, footer { font-family: var(--display); }
+h1 { font-size: 2.7rem; line-height: 1.12; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 0.9rem; text-wrap: balance; }
+.deck { font-size: 1.22rem; line-height: 1.5; color: var(--ink-2); margin: 0 0 1.3rem; }
+.byline { font-size: 0.95rem; color: var(--ink-2); margin: 0 0 2.2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.byline b { color: var(--ink); font-weight: 600; }
+h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; margin: 3rem 0 0.7rem; text-wrap: balance; }
+h3 { font-size: 1.08rem; line-height: 1.3; font-weight: 600; margin: 2rem 0 0.4rem; text-wrap: balance; }
+.eyebrow { display: block; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.15rem; }
+p { margin: 0 0 1.05rem; }
+a { color: var(--accent); text-underline-offset: 0.16em; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.tldr { border-left: 3px solid var(--accent); padding: 0.15rem 0 0.15rem 1.15rem; margin: 0 0 1.6rem; }
+.tldr b { font-family: var(--display); font-weight: 600; }
+.glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 0.6rem; }
+.glance div { background: var(--tint); border-radius: 6px; padding: 0.85rem 1rem 0.9rem; }
+.glance span { display: block; font-size: 0.8rem; color: var(--ink-2); }
+.glance strong { display: block; font-size: 1.32rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; }
+.glance small { display: block; margin-top: 0.15rem; font-size: 0.8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { font-family: var(--display); font-size: 0.84rem; line-height: 1.5; color: var(--ink-2); margin: 0 0 1.6rem; }
+ol.parts { padding-left: 1.3rem; margin: 0 0 1.2rem; }
+ol.parts li { margin-bottom: 0.7rem; padding-left: 0.2rem; }
+ul.setup { font-size: 0.9rem; line-height: 1.5; color: var(--ink-2); margin: 0 0 0.9rem; padding-left: 1.15rem; }
+ul.plain { padding-left: 1.2rem; margin: 0 0 1.2rem; }
+ul.plain li { margin-bottom: 0.45rem; }
+figure { margin: 1.7rem 0 2rem; }
+figure img { display: block; width: 100%; height: auto; }
+figure.narrow img { max-width: 27rem; margin: 0 auto; }
+figcaption { font-size: 0.86rem; line-height: 1.5; color: var(--ink-2); margin-top: 0.7rem; max-width: 46rem; }
+figure.tbl figcaption { margin: 0 0 0.6rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.36rem 0.55rem; text-align: right; white-space: nowrap; font-weight: 400; }
+thead th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+thead tr:first-child th[colspan] { text-align: center; border-bottom: 1px solid var(--rule); }
+th[scope="row"], thead tr:first-child th:first-child, thead th.l { text-align: left; }
+td[colspan] { text-align: center; }
+tr.grp th { text-align: left; font-style: italic; color: var(--ink-2); padding-top: 0.8rem; }
+tr.sep th, tr.sep td { border-top: 1px solid var(--rule); }
+tr.ours th, tr.ours td { background: var(--tint); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+td b { font-weight: 600; }
+pre { font: 0.8rem/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; background: var(--tint); border-radius: 6px; padding: 0.9rem 1rem; overflow-x: auto; margin: 0 0 1.2rem; }
+footer { font-size: 0.84rem; color: var(--ink-2); border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1.1rem; }
+@media (min-width: 1000px) {
+  main > .wide { margin-left: -7.5rem; margin-right: -7.5rem; }
+}
+@media (max-width: 700px) {
+  body { font-size: 1.02rem; }
+  h1 { font-size: 1.95rem; }
+  .glance { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Verifying who wrote an essay from four earlier ones</h1>
+<p class="deck">Topic-controlled profile adaptation (TCPA) adapts a published authorship model to student and formal writing. Against impostors who write on the same topic it roughly halves the model's error.</p>
+<p class="byline"><b>Mahyar Ali</b> · Published December 7, 2026 · <a href="paper.pdf">Paper (PDF)</a></p>
+
+<p class="tldr"><b>TL;DR.</b> A school usually holds a few earlier essays by each student. I ask whether a new submission can be checked against them when the impostor answers the same assignment, so that topic gives no help. Published authorship models do poorly here: LUAR, the strongest one I tested, accepts 16.7% of genuine student essays at a 1% false accept rate. I propose topic-controlled profile adaptation (TCPA), which trains the model on the verification decision itself, controls topic in training and at scoring time, and adapts in two stages. It raises that figure to 50.1% on student essays, and from 25.2% to 65.5% and from 38.7% to 64.8% on two sets of formal online writing. At a 5% false accept rate it accepts 72.1%, 88.0% and 85.7% of genuine texts, against 36.3%, 54.0% and 65.2% for LUAR. The same training without topic control recovers less than half of the gain at 1% and between half and two thirds at 5%. Student essays are not solved, and the last section says what comes next.</p>
+
+<div class="glance">
+  <div><span>Student essays, 270 students</span><strong>16.7% → 50.1%</strong><small>36.3% → 72.1% at 5%</small></div>
+  <div><span>Stack Exchange, 500 authors</span><strong>25.2% → 65.5%</strong><small>54.0% → 88.0% at 5%</small></div>
+  <div><span>Reddit, 1,000 authors</span><strong>38.7% → 64.8%</strong><small>65.2% → 85.7% at 5%</small></div>
+</div>
+<p class="note">Genuine texts accepted when 1% of impostor texts are accepted (large figures) and when 5% are (small figures). LUAR as published → LUAR adapted with TCPA, mean of three seeds. Four enrollment texts, topic-matched impostors, authors unseen in training.</p>
+
+<h2>The setting</h2>
+<p>Authorship verification asks whether a text was written by the author of some reference material. In education the reference material is small. A school holds three to five earlier essays by a student and wants to know whether a new essay is consistent with the way that student writes. Detectors that label a text as machine-generated in the abstract have proved unreliable and <a href="https://arxiv.org/abs/2304.02819">biased against non-native writers</a>. Modeling the student is the alternative: a submission goes to a human reader when it does not match the student's established style, whoever or whatever produced it.</p>
+<p>Three things make this harder than the benchmarks on which authorship models are usually compared. The students are never seen in training. Only a handful of earlier texts exist for each. And topic points the wrong way: classmates answer the same assignment, so an impostor essay shares its topic with the submission, while the student's own earlier essays answer other assignments. In a preliminary test a general-purpose sentence encoder preferred a classmate's essay to the student's own next essay, with an area under the ROC curve between 0.07 and 0.41.</p>
+<p>The task has the shape of speaker verification. A few <em>enrollment</em> texts by an author are averaged into one profile, and a new text, the <em>query</em>, is accepted or rejected against it. Every test author is enrolled with four texts of up to 500 words and tested with one further genuine text and ten impostor texts. I report the equal error rate (EER) and the true accept rate at false accept rates of 5% and 1%, written TAR@5 and TAR@1. In use, a false accept is a missed case and a false reject is a wrongly questioned student. The 1% rate is the stricter test and the one at which I compare models in the text; the criterion below was fixed on the 5% rate, and every table gives both.</p>
+<p>The main results use <em>topic-matched</em> impostors: the texts by other authors that are closest in content to the target's enrollment texts. For students I also use <em>same-assignment</em> impostors, which are classmates' texts on the assignment of the query, and for contrast <em>random</em> impostors. The test sets are 270 students from three corpora of student writing (BAWE, PELIC and the Uppsala Student English corpus), 500 Stack Exchange authors and 1,000 Reddit authors from communities with an argued or expository register. Before the experiments I fixed a criterion: an EER of at most 10% and a TAR@5 of at least 80%.</p>
+
+<h2>Topic-controlled profile adaptation</h2>
+<p>TCPA starts from a pretrained authorship encoder, here the published <a href="https://huggingface.co/rrivera1849/LUAR-MUD">LUAR</a> weights (82M parameters), and adapts it to few-shot verification under topic shift. It has four parts and adds no layers to the model.</p>
+<ol class="parts">
+  <li><b>Train on the decision itself.</b> A training episode contains 64 authors. For each, between one and eight support texts are averaged into a profile, and each query text has to pick out its own author's profile among the 64. The encoder is thus trained on the profile it will be scored with, in the manner of <a href="https://arxiv.org/abs/1703.05175">prototypical networks</a>, and one model serves any number of enrollment texts.</li>
+  <li><b>Control topic during training.</b> Three mechanisms keep topic from serving as a shortcut. The authors of an episode are topical neighbors, so the profiles a query must reject belong to people who write about the same things. A topic classifier attached through a <a href="https://arxiv.org/abs/1505.07818">gradient-reversal layer</a> removes topic information from the embedding. And an author's support texts are chosen far in content from the query, so that the topic of a query points away from its own profile.</li>
+  <li><b>Adapt in two stages.</b> Stage 1 uses blogs and formal forum posts by 42,547 authors. Stage 2 continues on essays by 351 students, with 60 further students for model selection. Stage 1 takes about twelve minutes on one GPU and Stage 2 about ten.</li>
+  <li><b>Normalize scores against texts on the same topic.</b> Standard score normalization (S-norm) compares a score with the scores obtained against unrelated texts. Topic-matched normalization (TM-norm) picks the comparison texts by content, so a score counts only by as much as it exceeds what other authors' texts on the same topic obtain.</li>
+</ol>
+<figure class="wide">
+  <img src="fig_method.svg" alt="Diagram of one training episode. Support texts and a query text pass through the same encoder. The support embeddings are averaged into a profile, the query is compared with all profiles of the episode for the verification loss, and a topic classifier behind a gradient-reversal layer gives the topic loss.">
+  <figcaption>One training episode. A query has to select its own author's profile among the profiles of the episode, while a topic classifier trained through a gradient-reversal layer removes topic information from the encoder. Topic enters the construction of the episode at (i) and (iii) and the loss at (ii).</figcaption>
+</figure>
+
+<h2>Does it improve on published models?</h2>
+<h3><span class="eyebrow">Experiment 1</span>TCPA against three published models</h3>
+<ul class="setup">
+  <li>Published models, used without training: LUAR, StyleDistance and STAR.</li>
+  <li>Four enrollment texts, topic-matched impostors, S-norm. Adapted models are means over three seeds.</li>
+</ul>
+<p>LUAR is the strongest published model on every test set, yet it accepts one genuine student essay in six at a 1% false accept rate and little more than one in three at 5%. After Stage 1, TCPA raises TAR@1 from 25.2% to 60.5% on Stack Exchange and from 38.7% to 63.6% on Reddit, and TAR@5 from 54.0% to 86.8% and from 65.2% to 84.3%. On student essays, which Stage 1 never sees, TAR@1 doubles from 16.7% to 33.6%, and Stage 2 raises it to 43.8% (66.7% at 5%) while the equal error rate falls from 29.3% to 15.2%. The criterion fixed in advance is met on both formal test sets in each of the three seeds. On student essays it is not met.</p>
+<p>LUAR was trained on bundles of short comments, so I checked that the input format used here does not handicap it. Presenting the texts in LUAR's own training format roughly halves its accept rates on these long formal texts.</p>
+<figure class="wide tbl">
+  <figcaption>Verification with four enrollment texts against topic-matched impostors, in %. Lower EER and higher TAR are better. PA is the ablation of TCPA without topic control, discussed in Experiment 2. The best value in each column is in bold.</figcaption>
+  <div class="scroll"><table>
+    <thead>
+      <tr><th rowspan="2">Model</th><th colspan="3">Student essays (n = 270)</th><th colspan="3">Stack Exchange (n = 500)</th><th colspan="3">Reddit (n = 1,000)</th></tr>
+      <tr><th>EER</th><th>TAR@5</th><th>TAR@1</th><th>EER</th><th>TAR@5</th><th>TAR@1</th><th>EER</th><th>TAR@5</th><th>TAR@1</th></tr>
+    </thead>
+    <tbody>
+<tr class="grp"><th colspan="10" scope="colgroup">Published models, no training</th></tr>
+<tr><th scope="row">StyleDistance</th><td>32.3</td><td>23.3</td><td>7.4</td><td>28.1</td><td>25.2</td><td>8.8</td><td>28.5</td><td>27.9</td><td>13.2</td></tr>
+<tr><th scope="row">STAR</th><td>34.0</td><td>23.0</td><td>14.8</td><td>18.4</td><td>46.2</td><td>19.8</td><td>16.9</td><td>54.2</td><td>28.3</td></tr>
+<tr><th scope="row">LUAR</th><td>29.3</td><td>36.3</td><td>16.7</td><td>17.2</td><td>54.0</td><td>25.2</td><td>16.3</td><td>65.2</td><td>38.7</td></tr>
+<tr class="grp"><th colspan="10" scope="colgroup">Stage 1: blogs and forums</th></tr>
+<tr><th scope="row">LUAR + PA</th><td>26.7</td><td>37.5</td><td>18.0</td><td>12.1</td><td>72.8</td><td>41.5</td><td>11.9</td><td>74.9</td><td>48.5</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><td>19.8</td><td>57.5</td><td>33.6</td><td><b>7.8</b></td><td><b>86.8</b></td><td><b>60.5</b></td><td><b>9.0</b></td><td><b>84.3</b></td><td><b>63.6</b></td></tr>
+<tr class="grp"><th colspan="10" scope="colgroup">Stage 1 followed by Stage 2: student essays</th></tr>
+<tr><th scope="row">LUAR + PA</th><td>18.7</td><td>56.2</td><td>27.7</td><td>11.4</td><td>78.9</td><td>52.0</td><td>11.5</td><td>78.1</td><td>53.1</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><td><b>15.2</b></td><td><b>66.7</b></td><td><b>43.8</b></td><td>8.9</td><td>84.9</td><td>58.4</td><td>10.2</td><td>82.5</td><td>59.6</td></tr>
+    </tbody>
+  </table></div>
+</figure>
+<figure class="wide">
+  <img src="fig_main.svg" alt="Bar chart of the true accept rate at a 1% false accept rate for LUAR, LUAR with PA and LUAR with TCPA on four settings: student essays after Stage 1 (16.7, 18.0, 33.6), student essays after both stages (16.7, 27.7, 43.8), Stack Exchange (25.2, 41.5, 60.5) and Reddit (38.7, 48.5, 63.6).">
+  <figcaption>True accept rate at a 1% false accept rate with topic-matched impostors and S-norm. Bars are means over three seeds and black lines show the range over seeds.</figcaption>
+</figure>
+
+<h2>Is it the approach or the extra data?</h2>
+<h3><span class="eyebrow">Experiment 2</span>The same training without topic control</h3>
+<ul class="setup">
+  <li>Ablation (PA): the same starting weights, data, episodic objective, stages, schedule and seeds.</li>
+  <li>Removed: topical episodes, the topic adversary and cross-topic positives.</li>
+</ul>
+<p>The adapted models have seen 42,547 additional authors, and some improvement is to be expected from that alone. The ablation measures it. On formal writing it accounts for somewhat less than half of the gain: TAR@1 reaches 41.5% on Stack Exchange and 48.5% on Reddit without topic control, against 60.5% and 63.6% with it. On student essays Stage 1 without topic control contributes nothing. It reaches 18.0%, which is not significantly different from LUAR's 16.7%, where TCPA reaches 33.6%.</p>
+<p>At a 5% false accept rate the ablation accounts for a larger share, between half and two thirds: it reaches a TAR@5 of 72.8% on Stack Exchange and 74.9% on Reddit against 86.8% and 84.3% for TCPA, and after both stages 56.2% against 66.7% on student essays. The contribution of topic control is largest at the stricter operating point.</p>
+<p>Averaged over seeds, TCPA exceeds its ablation in TAR@1 by 8.3 to 22.1 points on student essays, 13.9 to 25.2 points on Stack Exchange and 11.9 to 18.1 points on Reddit (95% paired bootstrap intervals over authors). In TAR@5 the intervals are 6.5 to 15.7, 10.5 to 17.5 and 7.1 to 11.5 points, so the difference is significant at both operating points. Training more than three times longer leaves both models where they were, so the gap is not a matter of optimization.</p>
+
+<h2>Can topic be controlled at scoring time instead?</h2>
+<h3><span class="eyebrow">Experiment 3</span>Topic-matched score normalization</h3>
+<ul class="setup">
+  <li>LUAR, the ablation and TCPA, each scored with S-norm and with TM-norm.</li>
+  <li>Student results use both training stages, formal-writing results Stage 1.</li>
+</ul>
+<p>Three things follow from panel (a) of the table below. TM-norm closes the gap between the ablation and TCPA: none of the paired intervals excludes zero. The two forms of topic control do not add up on formal writing, where TM-norm moves TCPA from 60.5% to 65.5% on Stack Exchange and from 63.6% to 64.8% on Reddit. They do add something on student essays, from 43.8% to 50.1%. And TM-norm lifts LUAR itself, with no training at all, to about the level the ablation reaches under S-norm.</p>
+<p>I conclude that the full gain over LUAR against topic-matched impostors requires topic control, and that it can be applied in training or at scoring time with the same result on these test sets. The two differ in what they need. Topic control in training needs neither a content encoder nor on-topic reference texts when a decision is made. TM-norm needs no special training and can be applied to an existing model. TCPA comprises both.</p>
+<h3><span class="eyebrow">Experiment 4</span>The cost against random impostors</h3>
+<p>For random impostors topic is legitimate evidence, and panel (b) shows the price of giving it up. The ablation scored with S-norm is then the strongest configuration on every test set. On student essays TCPA loses nothing measurable, but on formal writing it accepts fewer genuine texts at a 1% false accept rate: 78.7% against 85.5% on Stack Exchange and 71.0% against 82.2% on Reddit, where it also falls below LUAR's 74.4%. Topic control is a deliberate trade. In education the impostor is a classmate or a hired writer answering the same assignment, which is the case the trade favors.</p>
+<figure class="wide tbl">
+  <figcaption>Topic control in training and at scoring time, in %. The rows marked Δ give the 95% interval of the paired difference in TAR@1 between TCPA and its ablation, averaged over seeds. The best value in each column of a panel is in bold.</figcaption>
+  <div class="scroll"><table>
+    <thead>
+      <tr><th rowspan="2">Model</th><th rowspan="2" class="l">Normalization</th><th colspan="3">Student essays</th><th colspan="3">Stack Exchange</th><th colspan="3">Reddit</th></tr>
+      <tr><th>EER</th><th>TAR@5</th><th>TAR@1</th><th>EER</th><th>TAR@5</th><th>TAR@1</th><th>EER</th><th>TAR@5</th><th>TAR@1</th></tr>
+    </thead>
+    <tbody>
+<tr class="grp"><th colspan="11" scope="colgroup">(a) Topic-matched impostors</th></tr>
+<tr><th scope="row">LUAR</th><th scope="row">S-norm</th><td>29.3</td><td>36.3</td><td>16.7</td><td>17.2</td><td>54.0</td><td>25.2</td><td>16.3</td><td>65.2</td><td>38.7</td></tr>
+<tr><th scope="row">LUAR</th><th scope="row">TM-norm</th><td>21.3</td><td>50.7</td><td>28.5</td><td>12.7</td><td>72.6</td><td>44.2</td><td>11.9</td><td>76.6</td><td>53.9</td></tr>
+<tr><th scope="row">LUAR + PA</th><th scope="row">S-norm</th><td>18.7</td><td>56.2</td><td>27.7</td><td>12.1</td><td>72.8</td><td>41.5</td><td>11.9</td><td>74.9</td><td>48.5</td></tr>
+<tr><th scope="row">LUAR + PA</th><th scope="row">TM-norm</th><td>13.2</td><td>70.2</td><td>46.7</td><td><b>7.6</b></td><td><b>88.1</b></td><td>65.2</td><td><b>8.1</b></td><td><b>86.6</b></td><td>62.8</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><th scope="row">S-norm</th><td>15.2</td><td>66.7</td><td>43.8</td><td>7.8</td><td>86.8</td><td>60.5</td><td>9.0</td><td>84.3</td><td>63.6</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><th scope="row">TM-norm</th><td><b>13.0</b></td><td><b>72.1</b></td><td><b>50.1</b></td><td>7.6</td><td>88.0</td><td><b>65.5</b></td><td>8.5</td><td>85.7</td><td><b>64.8</b></td></tr>
+<tr class="sep"><th scope="row">Δ (TCPA − PA)</th><th scope="row">S-norm</th><td colspan="3">[+8.3, +22.1]</td><td colspan="3">[+13.9, +25.2]</td><td colspan="3">[+11.9, +18.1]</td></tr>
+<tr><th scope="row">Δ (TCPA − PA)</th><th scope="row">TM-norm</th><td colspan="3">[−0.4, +7.8]</td><td colspan="3">[−3.5, +5.0]</td><td colspan="3">[−0.8, +4.7]</td></tr>
+<tr class="grp"><th colspan="11" scope="colgroup">(b) Random impostors</th></tr>
+<tr><th scope="row">LUAR</th><th scope="row">S-norm</th><td>15.2</td><td>69.6</td><td>48.5</td><td>5.8</td><td>93.2</td><td>78.4</td><td>6.9</td><td>91.3</td><td>74.4</td></tr>
+<tr><th scope="row">LUAR</th><th scope="row">TM-norm</th><td>18.3</td><td>60.4</td><td>43.0</td><td>8.6</td><td>86.0</td><td>63.0</td><td>8.7</td><td>86.9</td><td>66.3</td></tr>
+<tr><th scope="row">LUAR + PA</th><th scope="row">S-norm</th><td>9.4</td><td><b>85.7</b></td><td><b>63.5</b></td><td><b>3.1</b></td><td><b>98.4</b></td><td><b>85.5</b></td><td><b>5.1</b></td><td><b>94.8</b></td><td><b>82.2</b></td></tr>
+<tr><th scope="row">LUAR + PA</th><th scope="row">TM-norm</th><td><b>9.3</b></td><td>80.6</td><td>54.1</td><td>5.4</td><td>93.8</td><td>72.9</td><td>5.9</td><td>92.8</td><td>71.4</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><th scope="row">S-norm</th><td>10.0</td><td>83.8</td><td>62.1</td><td>5.0</td><td>95.1</td><td>78.7</td><td>7.3</td><td>89.3</td><td>71.0</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><th scope="row">TM-norm</th><td>10.3</td><td>78.3</td><td>52.5</td><td>6.8</td><td>90.7</td><td>68.5</td><td>7.6</td><td>88.1</td><td>64.4</td></tr>
+<tr class="sep"><th scope="row">Δ (TCPA − PA)</th><th scope="row">S-norm</th><td colspan="3">[−6.8, +2.8]</td><td colspan="3">[−11.7, −2.7]</td><td colspan="3">[−13.8, −8.6]</td></tr>
+<tr><th scope="row">Δ (TCPA − PA)</th><th scope="row">TM-norm</th><td colspan="3">[−5.1, +3.2]</td><td colspan="3">[−9.1, −0.3]</td><td colspan="3">[−9.4, −3.9]</td></tr>
+    </tbody>
+  </table></div>
+</figure>
+
+<h2>How far does it get on student essays?</h2>
+<h3><span class="eyebrow">Experiment 5</span>Classmates on the same assignment</h3>
+<p>Same-assignment impostors are the condition closest to actual use. Against them TCPA accepts 74.3% of genuine essays at a 5% and 48.4% at a 1% false accept rate with S-norm, somewhat more than against topic-matched impostors.</p>
+<h3><span class="eyebrow">Experiment 6</span>Whole essays</h3>
+<p>The main results read only the first 500 words of each text. Scoring a whole essay as the average over consecutive 500-word windows, up to 2,000 words, raises TCPA from 66.7% to 76.5% at a 5% and from 43.8% to 55.7% at a 1% false accept rate. Whole essays with TM-norm give the best student configuration: an EER of 10.8%, a TAR@5 of 79.9% and a TAR@1 of 57.4%. That misses the criterion narrowly on both counts, by 0.8 points of EER and 0.1 points of TAR@5.</p>
+<h3><span class="eyebrow">Experiment 7</span>An institution unseen in training</h3>
+<p>In the main results Stage 2 has seen other students from the same three corpora as the test students. I repeated Stage 2 three times, each time leaving one corpus out, and tested on the corpus left out (one seed). For a new institution the expected level is about that of Stage 1: 64.4% at a 5% and 35.9% at a 1% false accept rate, against 70.7% and 47.4% when other students of the test corpus are included in training, and 39.6% and 17.8% for LUAR.</p>
+<p>A user may also ask how many impostor texts must be accepted before nine genuine texts in ten are. The table gives that false accept rate. On student essays it falls from 60.4% for LUAR to 22.9% for TCPA on the first 500 words, and to 11.4% with whole essays and TM-norm.</p>
+<figure class="tbl">
+  <figcaption>False accept rate (%) at which 90% of genuine texts are accepted. Lower is better.</figcaption>
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>Model</th><th class="l">Normalization</th><th>Students, 500 words</th><th>Students, whole essays</th><th>Stack Exchange</th><th>Reddit</th></tr>
+    </thead>
+    <tbody>
+<tr class="grp"><th colspan="6" scope="colgroup">Topic-matched impostors</th></tr>
+<tr><th scope="row">LUAR</th><th scope="row">S-norm</th><td>60.4</td><td>58.7</td><td>26.1</td><td>25.7</td></tr>
+<tr><th scope="row">LUAR</th><th scope="row">TM-norm</th><td>37.8</td><td>34.6</td><td>16.6</td><td>15.1</td></tr>
+<tr><th scope="row">LUAR + PA</th><th scope="row">S-norm</th><td>29.9</td><td>22.9</td><td>13.9</td><td>13.5</td></tr>
+<tr><th scope="row">LUAR + PA</th><th scope="row">TM-norm</th><td>16.4</td><td>13.2</td><td>6.0</td><td>6.7</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><th scope="row">S-norm</th><td>22.9</td><td>16.1</td><td>6.5</td><td>8.3</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><th scope="row">TM-norm</th><td>16.1</td><td>11.4</td><td>6.0</td><td>7.2</td></tr>
+<tr class="grp"><th colspan="6" scope="colgroup">Random impostors</th></tr>
+<tr><th scope="row">LUAR</th><th scope="row">S-norm</th><td>24.4</td><td>23.5</td><td>2.9</td><td>4.3</td></tr>
+<tr><th scope="row">LUAR</th><th scope="row">TM-norm</th><td>26.3</td><td>25.0</td><td>7.8</td><td>7.2</td></tr>
+<tr><th scope="row">LUAR + PA</th><th scope="row">S-norm</th><td>8.7</td><td>5.7</td><td>1.4</td><td>2.2</td></tr>
+<tr><th scope="row">LUAR + PA</th><th scope="row">TM-norm</th><td>9.0</td><td>7.6</td><td>3.3</td><td>3.6</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><th scope="row">S-norm</th><td>9.9</td><td>5.9</td><td>2.7</td><td>5.3</td></tr>
+<tr class="ours"><th scope="row">LUAR + TCPA</th><th scope="row">TM-norm</th><td>10.6</td><td>7.8</td><td>4.6</td><td>6.0</td></tr>
+    </tbody>
+  </table></div>
+</figure>
+
+<h2>Where does it still fail?</h2>
+<p>I divided the 270 student trials into thirds by the content similarity between the new essay and the student's own enrollment essays. Every model rejects a student's own essay more often when it is on an unfamiliar topic. At a 1% false accept rate LUAR accepts 1% of genuine essays in the far third and 37% in the close third. TCPA raises all three thirds, and the far third most in relative terms, but the slope remains at 25%, 41% and 66%.</p>
+<figure class="narrow">
+  <img src="fig_shift.svg" alt="Bar chart of the true accept rate at a 1% false accept rate on student essays by content similarity to the enrollment essays. Far third: LUAR 1, PA 9, TCPA 25. Middle third: 12, 26, 41. Close third: 37, 48, 66.">
+  <figcaption>Student essays: true accept rate at a 1% false accept rate by the content similarity between the new essay and the student's enrollment essays.</figcaption>
+</figure>
+<p>The errors are missed genuine essays, not accepted impostors, and a change of genre is the worst case. By corpus TCPA reaches a TAR@1 of 54% on BAWE, 43% on PELIC and 20% on the Uppsala corpus, where each assignment calls for a different kind of text.</p>
+<p>A verifier that acted without human review would need the genuine and impostor score distributions to lie about 4.65 standard deviations apart, under a Gaussian approximation. The final student models reach 2.0 with topic-matched impostors. A verification score is therefore evidence for a human reader and never a verdict. At every operating point reported here a substantial share of genuine texts is rejected, and each such rejection would fall on an honest student.</p>
+
+<h2>Background and related work</h2>
+<p>Authorship representations learned with contrastive objectives over very large author populations have displaced hand-built stylometric features in open-world settings. LUAR (Rivera-Soto et al., 2021) is among the most widely used. Its authors conclude that such representations are not universal and name adversarial objectives that separate content from style as future work, which is what the topic adversary here does. A related line of work builds content-independent style embeddings by controlling the topic of the training pairs (Wegmann et al., 2022; <a href="https://huggingface.co/StyleDistance/styledistance">StyleDistance</a>, Patel et al., 2025), and several studies document how heavily authorship models lean on topic. TM-norm follows adaptive cohort selection in speaker verification (Matějka et al., 2017). The paper gives the full references.</p>
+
+<h2>Limitations</h2>
+<ul class="plain">
+  <li>The evaluation is my own protocol. It differs from LUAR's retrieval benchmarks, and I make no claim about those.</li>
+  <li>The student test set is small. With 270 students, intervals at a 1% false accept rate are about eight points wide on either side.</li>
+  <li>Thresholds are set on the impostor scores of the test set itself. A deployed system has to fix its threshold in advance on other data.</li>
+  <li>The impostors are other students. No experiment involves a person or a language model deliberately imitating a student's style.</li>
+  <li>The ablation removes the three topic-control mechanisms together. The contributions of the episodic objective and of the two-stage schedule, as distinct from the data, are not isolated, and the component ablations were run with a single seed.</li>
+  <li>The study covers English only and three student corpora, which are licensed for research and are not redistributed. False reject rates for native and non-native writers have not yet been measured separately, and they must be before any use.</li>
+</ul>
+
+<h2>What comes next?</h2>
+<p>This is the first step of a program with two phases. Phase I establishes verification against human impostors, and the work above is its first step. Phase II adds machine-generated text. Each remaining step is tied to a hypothesis.</p>
+<h3><span class="eyebrow">Hypothesis 2</span>Scale now limits accuracy, not the training procedure</h3>
+<p>Stage 1 saturates within 750 updates, so more passes over the same authors change nothing. The same approach applied to RoBERTa-base, which has no authorship pretraining, does not surpass LUAR as published, so TCPA builds on that pretraining and does not replace it. And 351 students were enough to raise TAR@1 on student essays from 33.6% to 43.8%. I therefore expect further gains from authorship pretraining over a much larger author population, more in-domain data and a moderately larger encoder. The Reddit collection assembled for this project contains 160,382 authors with at least two qualifying posts, of which Stage 1 used fewer than a fifth. The next step pretrains encoders of several sizes on the full collection, so that the result no longer depends on LUAR's weights and capacity is separated from supervision, and seeks larger learner corpora for the second stage.</p>
+<h3><span class="eyebrow">Hypothesis 3</span>A verifier that models the student rejects machine-generated text</h3>
+<p>A verifier of this kind does not need to recognize the generator. It detects the absence of the student's style, including in text from generators it has never seen. The hard cases are text generated to imitate the student and text paraphrased to evade detection, and I expect them to require machine-generated impostors in training. A pilot with five students and 250 generated essays, limited to LUAR as published, shows where the difficulty lies: at a 5% false rejection rate LUAR rejected 58% of essays generated from the assignment title alone, but only 16% of essays generated with the student's own essays as style examples. Whether a verifier trained with topic control can withstand deliberate imitation is the question on which the practical value of the approach depends.</p>
+
+<h2>Acknowledgements</h2>
+<p>Part of the data in this study comes from the British Academic Written English (BAWE) corpus, which was developed at the Universities of Warwick, Reading and Oxford Brookes under the directorship of Hilary Nesi and Sheena Gardner (formerly of the Centre for Applied Linguistics, Warwick), Paul Thompson (formerly of the Department of Applied Linguistics, Reading) and Paul Wickens (School of Education, Oxford Brookes), with funding from the ESRC (RES-000-23-0800). The learner texts come from the University of Pittsburgh English Language Institute Corpus (<a href="https://doi.org/10.5281/zenodo.3991977">Juffs, Han and Naismith, 2020</a>) and from the Uppsala Student English corpus (Axelsson, 2000). I thank the compilers of all three for making their data available for research.</p>
+
+<h2>Citation</h2>
+<p>Mahyar Ali. <em>Topic-Controlled Profile Adaptation for Few-Shot Authorship Verification of Student and Formal Writing.</em> December 2026.</p>
+<pre>@misc{ali2026tcpa,
+  title  = {Topic-Controlled Profile Adaptation for Few-Shot Authorship
+            Verification of Student and Formal Writing},
+  author = {Ali, Mahyar},
+  year   = {2026},
+  month  = dec,
+  url    = {https://mahyar-ali.github.io/authorship-verification/}
+}</pre>
+
+<footer>Code, trained models and per-seed result files are available on request. The student corpora (BAWE, PELIC, USE) were used under their research licenses.</footer>
+
+</main>
+</body>
+</html>
