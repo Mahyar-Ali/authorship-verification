@@ -201,12 +201,40 @@ footer { font-size: 0.84rem; color: var(--ink-2); border-top: 1px solid var(--ru
   </table></div>
 </figure>
 
+<h2>Which parts of the approach matter?</h2>
+<h3><span class="eyebrow">Experiment 5</span>One part removed at a time</h3>
+<ul class="setup">
+  <li>Each variant leaves out one part of TCPA and is trained with three seeds through both stages.</li>
+  <li>Scoring: S-norm, topic-matched impostors.</li>
+</ul>
+<p>On student essays two parts carry the result. Without the topic adversary, the share of genuine essays accepted falls from 66.7% to 59.5% at a 5% false accept rate and from 43.8% to 30.7% at 1%. Without profiles, that is, when every training episode has a single enrollment text, it falls to 60.4% and 27.8%. Both losses are significant. Topical episodes contribute less, and cross-topic positives make no measurable difference on student essays.</p>
+<p>On formal writing the parts are largely interchangeable. Removing any one of them costs at most about three points at a 5% false accept rate and five at 1%, and every variant stays far above the ablation without topic control. Cross-topic positives are the part with a consistent effect there. The adversary is also the main reason TCPA loses accuracy against random impostors on formal writing (Experiment 4). A system meant for formal writing alone could leave it out, but on student essays it cannot be omitted.</p>
+<p>Applying topic control in Stage 2 only, after a Stage 1 without it, recovers little. That model accepts 58.4% and 30.0% of genuine student essays, against 56.2% and 27.7% with no topic control and 66.7% and 43.8% with topic control in both stages.</p>
+<figure class="wide tbl">
+  <figcaption>Ablations, means over three seeds: genuine texts accepted (%) at 5% and 1% false accept rates with S-norm and topic-matched impostors. Rows marked − remove one part of TCPA, and PA removes the three topic-control mechanisms together. The last row applies topic control in Stage 2 only. An asterisk marks a value whose 95% paired interval against TCPA excludes zero.</figcaption>
+  <div class="scroll"><table>
+    <thead>
+      <tr><th rowspan="2">Training</th><th colspan="2">Student essays</th><th colspan="2">Stack Exchange</th><th colspan="2">Reddit</th></tr>
+      <tr><th>TAR@5</th><th>TAR@1</th><th>TAR@5</th><th>TAR@1</th><th>TAR@5</th><th>TAR@1</th></tr>
+    </thead>
+    <tbody>
+<tr class="ours"><th scope="row">TCPA</th><td>66.7</td><td>43.8</td><td>86.8</td><td>60.5</td><td>84.3</td><td>63.6</td></tr>
+<tr><th scope="row">− topically homogeneous episodes (i)</th><td>64.9</td><td>36.8*</td><td>86.0</td><td>57.7</td><td>83.2*</td><td>62.3</td></tr>
+<tr><th scope="row">− topic adversary (ii)</th><td>59.5*</td><td>30.7*</td><td>87.4</td><td>57.9</td><td>84.9</td><td>62.9</td></tr>
+<tr><th scope="row">− cross-topic positives (iii)</th><td>64.3</td><td>43.8</td><td>84.7*</td><td>55.9*</td><td>81.2*</td><td>58.9*</td></tr>
+<tr><th scope="row">− profiles (one enrollment text per training episode)</th><td>60.4*</td><td>27.8*</td><td>86.1</td><td>57.5</td><td>83.1</td><td>59.5*</td></tr>
+<tr class="sep"><th scope="row">PA</th><td>56.2*</td><td>27.7*</td><td>72.8*</td><td>41.5*</td><td>74.9*</td><td>48.5*</td></tr>
+<tr><th scope="row">PA in Stage 1, then TCPA in Stage 2</th><td>58.4*</td><td>30.0*</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+    </tbody>
+  </table></div>
+</figure>
+
 <h2>How far does it get on student essays?</h2>
-<h3><span class="eyebrow">Experiment 5</span>Classmates on the same assignment</h3>
+<h3><span class="eyebrow">Experiment 6</span>Classmates on the same assignment</h3>
 <p>Same-assignment impostors are the condition closest to actual use. Against them TCPA accepts 74.3% of genuine essays at a 5% and 48.4% at a 1% false accept rate with S-norm, somewhat more than against topic-matched impostors.</p>
-<h3><span class="eyebrow">Experiment 6</span>Whole essays</h3>
+<h3><span class="eyebrow">Experiment 7</span>Whole essays</h3>
 <p>The main results read only the first 500 words of each text. Scoring a whole essay as the average over consecutive 500-word windows, up to 2,000 words, raises TCPA from 66.7% to 76.5% at a 5% and from 43.8% to 55.7% at a 1% false accept rate. Whole essays with TM-norm give the best student configuration: an EER of 10.8%, a TAR@5 of 79.9% and a TAR@1 of 57.4%, which misses the criterion fixed in advance by less than one point on each count.</p>
-<h3><span class="eyebrow">Experiment 7</span>An institution unseen in training</h3>
+<h3><span class="eyebrow">Experiment 8</span>An institution unseen in training</h3>
 <p>In the main results Stage 2 has seen other students from the same three corpora as the test students. We repeated Stage 2 three times, each time leaving one corpus out, and tested on the corpus left out (one seed). For a new institution the expected level is about that of Stage 1: 64.4% at a 5% and 35.9% at a 1% false accept rate, against 70.7% and 47.4% when other students of the test corpus are included in training, and 39.6% and 17.8% for LUAR.</p>
 <p>A user may also ask how many impostor texts must be accepted before nine genuine texts in ten are. The table gives that false accept rate. On student essays it falls from 60.4% for LUAR to 22.9% for TCPA on the first 500 words, and to 11.4% with whole essays and TM-norm.</p>
 <figure class="tbl">
@@ -252,7 +280,7 @@ footer { font-size: 0.84rem; color: var(--ink-2); border-top: 1px solid var(--ru
   <li>The student test set is small. With 270 students, intervals at a 1% false accept rate are about eight points wide on either side.</li>
   <li>Thresholds are set on the impostor scores of the test set itself. A deployed system has to fix its threshold in advance on other data.</li>
   <li>The impostors are other students. No experiment involves a person or a language model deliberately imitating a student's style.</li>
-  <li>The ablation removes the three topic-control mechanisms together. The contributions of the episodic objective and of the two-stage schedule, as distinct from the data, are not isolated, and the component ablations were run with a single seed.</li>
+  <li>The ablations remove one part at a time. Interactions between the parts are not measured, and the second stage was not run without the first.</li>
   <li>The study covers English only and three student corpora, which are licensed for research and are not redistributed. False reject rates for native and non-native writers have not yet been measured separately, and they must be before any use.</li>
 </ul>
 
